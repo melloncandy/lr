@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advocate Arjun Varma | Heritage Modern</title>
+  <!-- Tailwind + Google Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Cinzel:wght@400;600;700&family=Lora:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <!-- Font Awesome for icons (gavel, scales, etc) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    /* custom heritage palette & effects */
+    body {
+      background-color: #0F172A; /* ink blue */
+      font-family: 'Lora', 'Inter', sans-serif;
+      color: #eaeaea;
+      scroll-behavior: smooth;
+      cursor: default;
+    }
+    h1, h2, h3, .heading-serif {
+      font-family: 'Playfair Display', 'Cinzel', serif;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .gold-accent { color: #B8860B; }
+    .crimson-accent { color: #7F1D1D; }
+    .border-gold { border-color: #B8860B; }
+    .bg-gold-glass { background: rgba(184, 134, 11, 0.08); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .bg-deep-crimson { background-color: #7F1D1D; }
+    
+    /* mandala / ashoka chakra pattern (only visible on hover of main) */
+    .mandala-bg {
+      position: relative;
+    }
+    .mandala-bg::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' opacity='0.08'%3E%3Cpath fill='none' stroke='%23B8860B' stroke-width='0.25' d='M50 5 L50 95 M5 50 L95 50 M20 20 L80 80 M20 80 L80 20' /%3E%3Ccircle fill='none' stroke='%23B8860B' stroke-width='0.2' cx='50' cy='50' r='20' /%3E%3Ccircle fill='none' stroke='%23B8860B' stroke-width='0.15' cx='50' cy='50' r='32' /%3E%3Cpath fill='none' stroke='%23B8860B' stroke-width='0.2' d='M50 5 A45 45 0 0 1 95 50 A45 45 0 0 1 50 95 A45 45 0 0 1 5 50 A45 45 0 0 1 50 5' /%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 80vmin;
+      transition: transform 4s ease;
+      z-index: -1;
+    }
+    .mandala-bg:hover::before {
+      transform: rotate(180deg) scale(1.05);
+    }
+
+    /* magnetic scales cursor for clickables */
+    .magnetic-cursor {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='%23B8860B' d='M16 4 L20 12 L12 12 L16 4 Z M8 14 L24 14 L22 20 L10 20 L8 14 Z M14 22 L18 22 L18 28 L14 28 L14 22 Z' /%3E%3C/svg%3E") 16 16, auto !important;
+    }
+    button, a, .clickable, .gavel-icon, input[type=submit], .nav-btn {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='%23B8860B' d='M16 4 L20 12 L12 12 L16 4 Z M8 14 L24 14 L22 20 L10 20 L8 14 Z M14 22 L18 22 L18 28 L14 28 L14 22 Z' /%3E%3C/svg%3E") 16 16, pointer !important;
+    }
+
+    /* ink reveal (used with GSAP) */
+    .ink-reveal {
+      clip-path: inset(0% 0% 0% 0%);
+      transition: clip-path 0.1s;
+    }
+
+    /* timeline light up */
+    .timeline-milestone {
+      transition: box-shadow 0.3s, border-color 0.3s;
+    }
+    .timeline-milestone.active-milestone {
+      box-shadow: 0 0 25px #B8860B;
+      border-color: #B8860B;
+    }
+
+    /* digital signature line */
+    .signature-line {
+      width: 0%;
+      height: 2px;
+      background: #B8860B;
+      transition: width 0.4s ease;
+    }
+    .signature-container:hover .signature-line {
+      width: 100%;
+    }
+
+    /* chamber toggle */
+    .toggle-switch {
+      width: 50px;
+      height: 24px;
+      background: #333;
+      border-radius: 12px;
+      display: inline-block;
+      position: relative;
+      cursor: pointer;
+    }
+    .toggle-switch::after {
+      content: '';
+      width: 20px; height: 20px;
+      background: #B8860B;
+      border-radius: 50%;
+      position: absolute;
+      top: 2px; left: 2px;
+      transition: transform 0.2s;
+    }
+    .toggle-active::after {
+      transform: translateX(26px);
+      background: #7F1D1D;
+    }
+
+    /* adjourned overlay */
+    .adjourned-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.95);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s;
+    }
+    .adjourned-overlay.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .qr-sim {
+      background: white;
+      padding: 1rem;
+      color: black;
+      border-radius: 0.5rem;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body class="mandala-bg overflow-x-hidden">
+
+  <!-- hidden audio for chamber sound -->
+  <audio id="chamberAudio" loop preload="auto">
+    <source src="library_ambience.mp3" type="audio/mpeg">
+    <!-- fallback inline message (no file) -->
+  </audio>
+
+  <!-- court adjourned overlay (easter egg) -->
+  <div id="adjournedOverlay" class="adjourned-overlay">
+    <div class="bg-[#0F172A] border border-gold p-8 text-center max-w-sm">
+      <i class="fas fa-gavel text-6xl gold-accent mb-4"></i>
+      <h2 class="text-3xl font-bold text-[#B8860B]">COURT ADJOURNED</h2>
+      <p class="text-gray-300 my-4">Private consultation line:</p>
+      <div class="qr-sim mx-auto">📞 +91 98765 43210</div>
+      <p class="text-xs text-gray-500 mt-4">(scan simulated QR)</p>
+      <button onclick="closeAdjourned()" class="mt-6 border border-gold px-6 py-2 text-gold hover:bg-gold hover:text-black">dismiss</button>
+    </div>
+  </div>
+
+  <!-- header with chamber toggle and view profile -->
+  <div class="fixed top-0 left-0 w-full z-50 flex justify-between items-center p-6 bg-[#0F172A]/80 backdrop-blur-md border-b border-[#B8860B]/30">
+    <div class="flex items-center space-x-4">
+      <span class="text-xl tracking-widest gold-accent"><i class="fas fa-balance-scale"></i> chamber</span>
+      <div id="chamberToggle" class="toggle-switch" onclick="toggleChamber()"></div>
+    </div>
+    <button id="viewProfileBtn" class="bg-transparent border-2 border-[#B8860B] text-[#B8860B] px-8 py-3 text-lg uppercase tracking-widest hover:bg-[#B8860B] hover:text-[#0F172A] transition-all duration-500 magnetic-cursor">
+      View Profile
+    </button>
+  </div>
+
+  <!-- main container -->
+  <main class="pt-32 px-4 md:px-12 lg:px-24 max-w-7xl mx-auto">
+
+    <!-- hero section with local advocate.jpg -->
+    <section id="hero" class="grid md:grid-cols-2 gap-12 items-center mb-40">
+      <div>
+        <p class="text-[#B8860B] tracking-[0.3em] text-sm mb-2">SENIOR ADVOCATE • SUPREME COURT</p>
+        <h1 class="text-6xl md:text-7xl font-black leading-tight">
+          <span class="inline-block" id="calligraphyName">Advocate<br>Arjun Varma</span>
+        </h1>
+        <p class="text-gray-400 text-xl mt-6 max-w-lg">Constitutional. Criminal. Corporate. Over three decades of upholding justice with unwavering integrity.</p>
+        <div class="h-1 w-24 bg-[#7F1D1D] mt-8"></div>
+      </div>
+      <div class="relative">
+        <img src="advocate.jpg" alt="Advocate Arjun Varma" class="w-full max-w-md mx-auto shadow-2xl border-4 border-[#B8860B]/50" onerror="this.src='https://images.unsplash.com/photo-1589829545856-d10d557cf95f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'">
+        <div class="absolute -bottom-6 -right-6 w-32 h-32 border-8 border-[#7F1D1D]/30 rounded-full"></div>
+      </div>
+    </section>
+
+    <!-- judiciary bento grid (areas of practice) -->
+    <section class="my-40">
+      <h2 class="text-4xl md:text-5xl heading-serif gold-accent mb-12">Areas of practice</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- bento card 1 -->
+        <div class="bg-gold-glass border border-[#B8860B] p-8 backdrop-blur-md hover:bg-[#B8860B]/10 transition-all duration-500">
+          <i class="fas fa-gavel text-5xl gold-accent mb-6"></i>
+          <h3 class="text-2xl font-bold mb-2">Constitutional</h3>
+          <p class="text-gray-400">Landmark PILs, fundamental rights, and constitutional remedies.</p>
+        </div>
+        <!-- bento card 2 -->
+        <div class="bg-gold-glass border border-[#B8860B] p-8 backdrop-blur-md hover:bg-[#B8860B]/10 transition-all duration-500">
+          <i class="fas fa-handcuffs text-5xl gold-accent mb-6"></i>
+          <h3 class="text-2xl font-bold mb-2">Criminal</h3>
+          <p class="text-gray-400">High-profile criminal defense and white-collar crime litigation.</p>
+        </div>
+        <!-- bento card 3 -->
+        <div class="bg-gold-glass border border-[#B8860B] p-8 backdrop-blur-md hover:bg-[#B8860B]/10 transition-all duration-500">
+          <i class="fas fa-building text-5xl gold-accent mb-6"></i>
+          <h3 class="text-2xl font-bold mb-2">Corporate</h3>
+          <p class="text-gray-400">Arbitration, mergers, and complex commercial disputes.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- timeline of justice -->
+    <section class="my-40">
+      <h2 class="text-4xl md:text-5xl heading-serif gold-accent mb-16">Notable judgments</h2>
+      <div class="relative border-l-4 border-[#B8860B] pl-8 ml-4 space-y-12">
+        <div class="timeline-milestone relative" data-milestone="1">
+          <div class="absolute -left-14 top-0 w-8 h-8 bg-[#B8860B] rounded-full border-4 border-[#0F172A]"></div>
+          <p class="text-sm gold-accent">2015</p>
+          <h3 class="text-2xl font-bold">Landmark Secularism Case</h3>
+          <p class="text-gray-400">Successfully defended the constitutional validity of the Places of Worship Act.</p>
+        </div>
+        <div class="timeline-milestone relative" data-milestone="2">
+          <div class="absolute -left-14 top-0 w-8 h-8 bg-[#B8860B] rounded-full border-4 border-[#0F172A]"></div>
+          <p class="text-sm gold-accent">2018</p>
+          <h3 class="text-2xl font-bold">Criminal Justice Reform</h3>
+          <p class="text-gray-400">Led the drafting of recommendations for speedy trials in sessions courts.</p>
+        </div>
+        <div class="timeline-milestone relative" data-milestone="3">
+          <div class="absolute -left-14 top-0 w-8 h-8 bg-[#B8860B] rounded-full border-4 border-[#0F172A]"></div>
+          <p class="text-sm gold-accent">2022</p>
+          <h3 class="text-2xl font-bold">Corporate Arbitration Victory</h3>
+          <p class="text-gray-400">Represented a multinational in a ₹5000cr international arbitration.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- contact / schedule briefing (legal document style) -->
+<section class="my-40 border border-[#B8860B] p-8 md:p-16 bg-[#0F172A]/90 relative">
+  <div class="absolute -top-5 left-8 bg-[#0F172A] px-4 text-[#B8860B] text-xl">
+    <i class="fas fa-file-signature"></i> SCHEDULE BRIEFING
+  </div>
+  
+  <!-- UPDATED FORM TAG: Added netlify logic and redirect action -->
+  <form name="legal-briefing" method="POST" data-netlify="true" action="/success" class="space-y-8">
+    
+    <!-- Required for Netlify bot detection -->
+    <input type="hidden" name="form-name" value="legal-briefing" />
+
+    <div class="grid md:grid-cols-2 gap-8">
+      <!-- UPDATED: Added name="name" -->
+      <input type="text" name="name" required placeholder="Full name" class="bg-transparent border-b-2 border-[#B8860B] p-2 text-white placeholder-gray-500 focus:outline-none">
+      
+      <!-- UPDATED: Added name="email" -->
+      <input type="email" name="email" required placeholder="Email" class="bg-transparent border-b-2 border-[#B8860B] p-2 text-white placeholder-gray-500 focus:outline-none">
+    </div>
+
+    <!-- UPDATED: Added name="case-description" -->
+    <textarea name="case-description" required placeholder="Brief description of the case" rows="4" class="bg-transparent border-2 border-[#B8860B] p-4 w-full placeholder-gray-500 focus:outline-none"></textarea>
+    
+    <button type="submit" class="border border-[#B8860B] px-12 py-3 text-[#B8860B] hover:bg-[#B8860B] hover:text-[#0F172A] transition text-xl uppercase tracking-widest">
+      Request briefing
+    </button>
+  </form>
+</section>
+
+
+    <!-- hidden gavel for easter egg (click 3 times) -->
+    <div class="fixed bottom-6 left-6 opacity-20 hover:opacity-100 transition z-40">
+      <i id="gavelEaster" class="fas fa-gavel text-3xl gold-accent gavel-icon" onclick="gavelClick()"></i>
+    </div>
+  </main>
+
+  <!-- parallax background image (supreme court / library) -->
+  <div id="parallaxLayer" class="fixed top-0 left-0 w-full h-full -z-20" style="background-image: url('https://images.unsplash.com/photo-1589829545856-d10d557cf95f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80'); background-position: center 30%; background-size: cover; opacity: 0.1;"></div>
+
+  <script>
+    // ---------- GSAP & SCROLL TRIGGER ----------
+    gsap.registerPlugin(ScrollTrigger);
+
+    // calligraphy reveal (hero name)
+    gsap.from('#calligraphyName', {
+      duration: 2,
+      scale: 0.8,
+      opacity: 0,
+      ease: 'power3.out',
+      delay: 0.5
+    });
+
+    // ink reveal sections (bleeding ink effect)
+    const sections = document.querySelectorAll('section');
+    sections.forEach(section => {
+      gsap.from(section, {
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 80%',
+          end: 'bottom 20%',
+          toggleActions: 'play none none reverse'
+        },
+        clipPath: 'inset(100% 0% 0% 0%)',
+        duration: 1.4,
+        ease: 'power4.inOut'
+      });
+    });
+
+    // timeline light on scroll
+    const milestones = document.querySelectorAll('.timeline-milestone');
+    milestones.forEach((item, index) => {
+      ScrollTrigger.create({
+        trigger: item,
+        start: 'top 70%',
+        onEnter: () => item.classList.add('active-milestone'),
+        onLeaveBack: () => item.classList.remove('active-milestone')
+      });
+    });
+
+    // parallax effect (slow moving bg)
+    gsap.to('#parallaxLayer', {
+      scrollTrigger: {
+        scrub: 1.5,
+        start: 'top top',
+        end: 'bottom bottom'
+      },
+      backgroundPosition: 'center 70%',
+      ease: 'none'
+    });
+
+    // ---------- CHAMBER TOGGLE & AMBIENT SOUND ----------
+    let chamberActive = false;
+    const chamberToggle = document.getElementById('chamberToggle');
+    const ambientAudio = document.getElementById('chamberAudio');
+    const viewProfileBtn = document.getElementById('viewProfileBtn');
+
+    function toggleChamber() {
+      chamberActive = !chamberActive;
+      chamberToggle.classList.toggle('toggle-active', chamberActive);
+      if (!chamberActive) {
+        ambientAudio.pause();
+        ambientAudio.currentTime = 0;
+      }
+    }
+
+    // View Profile button: if chamber active, play ambient sound (and loop)
+    viewProfileBtn.addEventListener('click', () => {
+      if (chamberActive) {
+        // try to play the mp3 (if file exists)
+        ambientAudio.play().catch(e => console.log('Audio file not found (library_ambience.mp3) — using silent fallback'));
+        // also play softly while scrolling: we keep it looping, no extra action needed
+      } else {
+        alert('Toggle the Chamber to enable ambient sound.');
+      }
+    });
+
+    // ensure audio pauses when chamber off (extra safeguard)
+    ambientAudio.addEventListener('play', () => {
+      if (!chamberActive) ambientAudio.pause();
+    });
+
+    // ---------- EASTER EGG: GAVEL CLICK 3 TIMES ----------
+    let gavelCount = 0;
+    let gavelTimer = null;
+    function gavelClick() {
+      gavelCount++;
+      if (gavelTimer) clearTimeout(gavelTimer);
+      gavelTimer = setTimeout(() => { gavelCount = 0; }, 2000);
+      if (gavelCount === 3) {
+        document.getElementById('adjournedOverlay').classList.add('show');
+        gavelCount = 0;
+      }
+    }
+    window.closeAdjourned = function() {
+      document.getElementById('adjournedOverlay').classList.remove('show');
+    };
+
+    // ---------- MAGNETIC SCALES CURSOR (already via CSS) ----------
+    // but we also apply to any element with .clickable (if needed)
+    document.querySelectorAll('button, a, .gavel-icon, input[type=submit]').forEach(el => {
+      el.classList.add('magnetic-cursor');
+    });
+
+    // ---------- MINOR: CURSOR DEFAULT ----------
+    // ensure no default cursor on body
+  </script>
+
+  <!-- additional styling for glassmorphism and responsiveness -->
+  <style>
+    /* custom enhancements */
+    .bg-gold-glass { background: rgba(184, 134, 11, 0.12); }
+    .border-gold { border-color: #B8860B; }
+    .timeline-milestone { border-left: 2px solid transparent; padding-left: 1rem; transition: all 0.3s; }
+    .timeline-milestone.active-milestone { border-left-color: #B8860B; background: linear-gradient(90deg, rgba(184,134,11,0.1) 0%, transparent 100%); }
+    #parallaxLayer { will-change: background-position; }
+    /* mobile tweaks */
+    @media (max-width: 768px) {
+      .text-6xl { font-size: 3rem; }
+    }
+  </style>
+
+  <!-- note: advocate.jpg fallback is Unsplash image -->
+  <!-- chamber toggle is functional; to actually hear sound, place library_ambience.mp3 in same dir -->
+</body>
+</html>
